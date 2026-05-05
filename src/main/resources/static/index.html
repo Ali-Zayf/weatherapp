@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Advanced Weather App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            margin: 0;
+        }
+
+        h1 {
+            margin-top: 30px;
+        }
+
+        .container {
+            margin-top: 40px;
+        }
+
+        input {
+            padding: 12px;
+            width: 220px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            background: #22c55e;
+            color: white;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        button:hover {
+            background: #16a34a;
+        }
+
+        .weather-box {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            display: inline-block;
+            min-width: 280px;
+            transition: 0.3s;
+        }
+
+        img {
+            width: 80px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🌤 Advanced Weather App</h1>
+
+<div class="container">
+    <input type="text" id="city" placeholder="Enter city">
+    <button onclick="getWeather()">Search</button>
+    <button onclick="getLocationWeather()">📍 My Location</button>
+</div>
+
+<div class="weather-box" id="result"></div>
+
+<script>
+
+    // 🔹 Press Enter to search
+    document.getElementById("city").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            getWeather();
+        }
+    });
+
+    // 🔹 Fetch by city
+    function getWeather() {
+        let city = document.getElementById("city").value;
+
+        fetch("http://localhost:8080/weather?city=" + city)
+            .then(res => res.json())
+            .then(showWeather)
+            .catch(() => {
+                document.getElementById("result").innerHTML = "❌ Error fetching data";
+            });
+    }
+
+    // 🔹 Fetch by location
+    function getLocationWeather() {
+        navigator.geolocation.getCurrentPosition(position => {
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+
+            fetch(`http://localhost:8080/weather?city=${lat},${lon}`)
+                .then(res => res.json())
+                .then(showWeather);
+        });
+    }
+
+    // 🔹 Display UI
+    function showWeather(data) {
+
+        let icon = data.weather[0].icon;
+
+        let iconUrl = "https://openweathermap.org/img/wn/" + icon + "@2x.png";
+
+        document.getElementById("result").innerHTML =
+            `<h2>${data.name}</h2>
+             <img src="${iconUrl}">
+             <p>🌡 Temp: ${data.main.temp} °C</p>
+             <p>☁ ${data.weather[0].description}</p>
+             <p>💧 Humidity: ${data.main.humidity}%</p>`;
+    }
+
+</script>
+
+</body>
+</html>
